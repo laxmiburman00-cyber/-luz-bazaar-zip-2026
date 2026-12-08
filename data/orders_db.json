@@ -1,0 +1,87 @@
+[
+  {
+    "orderId": "ord-test-123",
+    "orderNumber": "ord-test-123",
+    "status": "Shipped",
+    "order_status": "Shipped",
+    "trackingId": "SR_DELHIVERY_888999111",
+    "courierPartner": "Delhivery Surface Express",
+    "currentLocation": "Surat Central Hub • Dispatched to Transit Airport Hub",
+    "trackingUrl": "https://shiprocket.co/tracking/SR_DELHIVERY_888999111",
+    "deliveryDate": "Expected Delivery: In 3 Business Days",
+    "shippedAt": "2026-10-21T07:21:44.277Z",
+    "customerDetails": {
+      "name": "Customer",
+      "phone": "9876543210"
+    },
+    "createdAt": "2026-10-21T07:21:44.278Z",
+    "twilioShippingSms": {
+      "success": true,
+      "recipient": "+919876543210",
+      "status": "SIMULATED_SMS_SENT",
+      "messageBody": "Namaste Customer! 📦 Aapka Luz Bazaar order #ord-test-123 ship ho gaya hai. Courier: Delhivery Surface Express. Tracking ID (AWB): SR_DELHIVERY_888999111. Live Tracking link: https://shiprocket.co/tracking/SR_DELHIVERY_888999111 - Team Luz Bazaar Marketing",
+      "sentAt": "2026-10-21T07:21:44.278Z",
+      "twilioData": {
+        "notice": "Twilio credentials not configured in secrets. SMS payload generated and logged successfully.",
+        "recipient": "+919876543210",
+        "sampleSid": "SMmvhsag5yhbb9"
+      }
+    }
+  },
+  {
+    "orderId": "OD9182374612",
+    "orderNumber": "OD9182374612",
+    "status": "Shipped",
+    "order_status": "Shipped",
+    "trackingId": "SR_DELHIVERY_89201192",
+    "courierPartner": "Delhivery Surface Express",
+    "currentLocation": "Dispatched from Surat Central Warehouse • In Transit",
+    "trackingUrl": "https://shiprocket.co/tracking/SR_DELHIVERY_89201192",
+    "deliveryDate": "Expected Delivery: In 3 Business Days",
+    "shippedAt": "2026-10-15T15:54:28.745Z",
+    "customerDetails": {
+      "name": "Shabd Kumar",
+      "phone": "9876543210"
+    },
+    "createdAt": "2026-10-15T15:54:28.745Z",
+    "twilioShippingSms": {
+      "success": true,
+      "recipient": "+919876543210",
+      "status": "SIMULATED_SMS_SENT",
+      "messageBody": "Namaste Shabd Kumar! 📦 Aapka Luz Bazaar order #OD9182374612 ship ho gaya hai. Courier: Delhivery Surface Express. Tracking ID (AWB): SR_DELHIVERY_89201192. Live Tracking link: https://shiprocket.co/tracking/SR_DELHIVERY_89201192 - Team Luz Bazaar Marketing",
+      "sentAt": "2026-10-15T15:54:28.746Z",
+      "twilioData": {
+        "notice": "Twilio credentials not configured in secrets. SMS payload generated and logged successfully.",
+        "recipient": "+919876543210",
+        "sampleSid": "SMmv9pyq6ixvsf"
+      }
+    }
+  },
+  {
+    "orderId": "ORD_1790823863292",
+    "razorpayOrderId": "order_RNU5CI7_3292",
+    "customerDetails": {
+      "name": "Rahul Kumar",
+      "address": "Sector 62",
+      "city": "Noida",
+      "pincode": "201301",
+      "state": "UP",
+      "email": "rahul@email.com",
+      "phone": "9876543210"
+    },
+    "cartItems": [
+      {
+        "id": "prod_1",
+        "name": "Wireless Earbuds",
+        "quantity": 1,
+        "price": 1200
+      }
+    ],
+    "totalAmount": 1200,
+    "supplierDetails": {
+      "pickup_name": "Supplier_Delhi_Warehouse"
+    },
+    "status": "Confirmed",
+    "createdAt": "2026-10-01T03:04:23.292Z"
+  }
+]

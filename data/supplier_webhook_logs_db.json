@@ -1,0 +1,26 @@
+[
+  {
+    "webhookId": "WH_LOG_1792567304278",
+    "receivedAt": "2026-10-21T07:21:44.278Z",
+    "event": "order.shipped",
+    "orderId": "ord-test-123",
+    "trackingId": "SR_DELHIVERY_888999111",
+    "courierPartner": "Delhivery Surface Express",
+    "trackingUrl": "https://shiprocket.co/tracking/SR_DELHIVERY_888999111",
+    "customerPhone": "9876543210",
+    "twilioSmsSent": true,
+    "twilioStatus": "SIMULATED_SMS_SENT",
+    "rawPayload": {
+      "event": "order.shipped",
+      "order_id": "ord-test-123",
+      "order_number": "OD987654321",
+      "tracking_id": "SR_DELHIVERY_888999111",
+      "courier_partner": "Delhivery Surface Express",
+      "tracking_url": "https://shiprocket.co/tracking/SR_DELHIVERY_888999111",
+      "status": "Shipped",
+      "current_location": "Surat Central Hub • Dispatched to Transit Airport Hub",
+      "customer_phone": "9876543210",
+      "customer_name": "Customer"
+    }
+  }
+]

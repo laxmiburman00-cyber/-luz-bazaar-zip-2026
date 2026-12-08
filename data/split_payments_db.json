@@ -1,0 +1,304 @@
+[
+  {
+    "userId": "cust_email_1d260bac7cd4",
+    "orderId": "ORD_SHP_1794927560183",
+    "razorpayOrderId": "order_U1HfVcaxtdbYpQ",
+    "amount": 499,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Verify User",
+      "phone": "9876500000"
+    },
+    "cartItems": [
+      {
+        "id": "test-1",
+        "name": "Test Jacket",
+        "quantity": 1,
+        "price": 499
+      }
+    ],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 0,
+      "partnerShare": 499,
+      "supplierShare": 499,
+      "teacherShare": 0,
+      "resellerCommission": 0,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Wholesale Supplier (supplier@upi)",
+      "totalAmount": 499
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 49900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Wholesale Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-17T14:59:21.800Z"
+  },
+  {
+    "orderId": "ORD_SHP_1794643186683",
+    "razorpayOrderId": "order_TzyuxLWsygo5Mb",
+    "amount": 499,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Test",
+      "phone": "9876543210",
+      "email": "9876543210@luzbazaar.com"
+    },
+    "cartItems": [],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 0,
+      "partnerShare": 499,
+      "supplierShare": 499,
+      "teacherShare": 0,
+      "resellerCommission": 0,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Wholesale Supplier (supplier@upi)",
+      "totalAmount": 499
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 49900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Wholesale Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-14T07:59:48.428Z"
+  },
+  {
+    "orderId": "ORD_SHP_1794366637849",
+    "razorpayOrderId": "order_TyiO9Y1AhpiVPC",
+    "amount": 599,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Aman Kumar",
+      "phone": "7903414837"
+    },
+    "cartItems": [],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 0,
+      "partnerShare": 599,
+      "supplierShare": 599,
+      "teacherShare": 0,
+      "resellerCommission": 0,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Wholesale Supplier (supplier@upi)",
+      "totalAmount": 599
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 59900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Wholesale Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-11T03:10:39.349Z"
+  },
+  {
+    "orderId": "ORD_SHP_1794366140724",
+    "razorpayOrderId": "order_rzp_CXHOSE5_0724",
+    "amount": 499,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Test Customer",
+      "phone": "9876543210"
+    },
+    "cartItems": [],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 0,
+      "partnerShare": 499,
+      "supplierShare": 499,
+      "teacherShare": 0,
+      "resellerCommission": 0,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Wholesale Supplier (supplier@upi)",
+      "totalAmount": 499
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 49900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Wholesale Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-11T03:02:21.245Z"
+  },
+  {
+    "orderId": "ORD_SHP_1794365303587",
+    "razorpayOrderId": "order_rzp_LF86YWV_3587",
+    "amount": 1999,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Test User",
+      "phone": "9876543210"
+    },
+    "cartItems": [],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 300,
+      "partnerShare": 1699,
+      "supplierShare": 1699,
+      "teacherShare": 0,
+      "resellerCommission": 300,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Wholesale Supplier (supplier@upi)",
+      "totalAmount": 1999
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 169900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Wholesale Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-11T02:48:24.005Z"
+  },
+  {
+    "orderId": "ORD_SHP_1794365202634",
+    "razorpayOrderId": "order_rzp_40GCJ3R_2634",
+    "amount": 2550,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Laxmi Burman",
+      "email": "7903414837@luzbazaar.com",
+      "phone": "7903414837",
+      "address": "105, Baramari, Near: 104",
+      "city": "Seraikela-kharsawan",
+      "pincode": "832108",
+      "state": "Jharkhand"
+    },
+    "cartItems": [
+      {
+        "id": "prod-cj-cjds1814460410l",
+        "name": "Long Sleeve Shirt Men Casual Button Down Slim Tops Solid Color Casual Mens Clothing",
+        "quantity": 1,
+        "price": 2550,
+        "color": "Standard",
+        "size": "M"
+      }
+    ],
+    "orderType": "shopping_sale",
+    "splitBreakdown": {
+      "commission": 0,
+      "partnerShare": 2550,
+      "supplierShare": 2550,
+      "teacherShare": 0,
+      "resellerCommission": 0,
+      "platformFee": 0,
+      "ownerBank": "Registered Account",
+      "partnerBank": "Surat Wholesale Textile Supplier (supplier@upi)",
+      "totalAmount": 2550
+    },
+    "transfers": [
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 255000,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "partner_name": "Surat Wholesale Textile Supplier",
+          "upi_id": "supplier@upi",
+          "order_type": "shopping_sale"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "PENDING_PAYMENT",
+    "createdAt": "2026-11-11T02:46:43.169Z"
+  },
+  {
+    "orderId": "ORD_1791050774882",
+    "razorpayOrderId": "order_rzp_UO1M5VG_4882",
+    "amount": 699,
+    "currency": "INR",
+    "customerDetails": {
+      "name": "Priya Sharma",
+      "phone": "9876543210"
+    },
+    "cartItems": [],
+    "splitBreakdown": {
+      "supplierShare": 449,
+      "resellerCommission": 250,
+      "platformFee": 0,
+      "totalAmount": 699
+    },
+    "transfers": [
+      {
+        "account": "acc_reseller_primary_route",
+        "amount": 25000,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "reseller_commission_auto_split",
+          "reseller_name": "Reseller",
+          "upi_id": "reseller@upi"
+        },
+        "on_hold": 0
+      },
+      {
+        "account": "acc_supplier_surat_central",
+        "amount": 44900,
+        "currency": "INR",
+        "notes": {
+          "transfer_type": "supplier_wholesale_fulfillment",
+          "pickup_warehouse": "Surat_Central_Hub"
+        },
+        "on_hold": 0
+      }
+    ],
+    "status": "TRANSFERRED",
+    "createdAt": "2026-10-03T18:06:14.882Z",
+    "razorpayPaymentId": "pay_rzp_test_98412",
+    "routeTransferId": "trf_route_GN0JX05_4453",
+    "completedAt": "2026-10-03T18:06:24.453Z"
+  }
+]

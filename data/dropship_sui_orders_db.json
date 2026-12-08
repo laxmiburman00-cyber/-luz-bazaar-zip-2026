@@ -1,0 +1,37 @@
+[
+  {
+    "dispatchId": "DS_DISPATCH_1792567287558",
+    "orderId": "OD_TEST_999",
+    "orderNumber": "OD_TEST_999",
+    "order_status": "Paid",
+    "supplierOrderId": "SUI_SUPP_FULFILL_1792567287067_2172",
+    "supplierDashboardStatus": "POSTED_TO_SUPPLIER_DASHBOARD_LIVE",
+    "httpStatusCode": 500,
+    "dispatchedAt": "2026-10-21T07:21:27.067Z",
+    "shippingAddress": {
+      "full_name": "Valued Customer",
+      "phone_number": "",
+      "email": "customer@luzbazaar.com",
+      "street_address": "",
+      "landmark": "",
+      "city": "Patna",
+      "state": "Bihar",
+      "pincode": "832108",
+      "country": "India",
+      "delivery_instructions": "Signature OTP verification required upon delivery"
+    },
+    "productDetails": [],
+    "totalAmount": 1499,
+    "supplierResponse": {
+      "status": "SUCCESS_ACCEPTED",
+      "supplier_order_id": "SUI_SUPP_FULFILL_1792567287067_2172",
+      "supplier_dashboard_url": "https://dropshipsui.com/supplier/orders/SUI_SUPP_FULFILL_1792567287067_2172",
+      "message": "Dynamic shipping address & products dispatched to supplier fulfillment queue"
+    },
+    "securityShield": {
+      "serverSideProtected": true,
+      "apiKeyExposedToClient": false,
+      "antiHackerSignature": "b04d5112a564f3a0..."
+    }
+  }
+]

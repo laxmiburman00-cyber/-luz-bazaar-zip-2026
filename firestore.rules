@@ -1,0 +1,245 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRealUser() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isOwner(userId) {
+      return isRealUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isRealUser() && (
+        (request.auth.token.email_verified == true && request.auth.token.email == 'shabdkumar038@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Helpers
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['id', 'name', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 60)) &&
+        (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
+        (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 500)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+        (!('gender' in data) || (data.gender is string && data.gender.size() <= 50)) &&
+        (!('addressLine' in data) || (data.addressLine is string && data.addressLine.size() <= 200)) &&
+        (!('pincode' in data) || (data.pincode is string && data.pincode.size() <= 30)) &&
+        (!('rewardPoints' in data) || data.rewardPoints is number) &&
+        (!('isKycVerified' in data) || data.isKycVerified is bool) &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    function isValidAddress(data) {
+      return data.keys().hasAll(['id', 'userId', 'fullName', 'phone', 'country', 'addressLine1', 'city', 'postalCode']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() > 0 && data.phone.size() <= 30 &&
+        data.country is string && data.country.size() > 0 && data.country.size() <= 60 &&
+        data.addressLine1 is string && data.addressLine1.size() > 0 && data.addressLine1.size() <= 200 &&
+        (!('addressLine2' in data) || (data.addressLine2 is string && data.addressLine2.size() <= 200)) &&
+        data.city is string && data.city.size() > 0 && data.city.size() <= 100 &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 100)) &&
+        data.postalCode is string && data.postalCode.size() > 0 && data.postalCode.size() <= 20 &&
+        (!('isDefault' in data) || data.isDefault is bool);
+    }
+
+    function isValidCart(data) {
+      return data.keys().hasAll(['userId', 'items', 'updatedAt']) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.items is string && data.items.size() <= 50000 &&
+        (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
+        data.updatedAt is string && data.updatedAt.size() <= 50;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'userId', 'orderNumber', 'totalAmount', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.orderNumber is string && data.orderNumber.size() > 0 && data.orderNumber.size() <= 100 &&
+        (!('items' in data) || (data.items is string && data.items.size() <= 30000)) &&
+        (!('shippingAddress' in data) || (data.shippingAddress is string && data.shippingAddress.size() <= 2000)) &&
+        (!('currency' in data) || (data.currency is string && data.currency.size() <= 10)) &&
+        (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 60)) &&
+        (!('orderStatus' in data) || (data.orderStatus is string && data.orderStatus.size() <= 50)) &&
+        (!('deliveryNotes' in data) || data.deliveryNotes == null || (data.deliveryNotes is string && data.deliveryNotes.size() <= 500)) &&
+        (!('cancellationReason' in data) || data.cancellationReason == null || (data.cancellationReason is string && data.cancellationReason.size() <= 500)) &&
+        (!('cancellationDate' in data) || data.cancellationDate == null || (data.cancellationDate is string && data.cancellationDate.size() <= 100)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 100)) &&
+        data.totalAmount is number && data.totalAmount >= 0 &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['id', 'productId', 'userId', 'userName', 'rating', 'comment', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'productId', 'userId', 'userName', 'userCountry', 'rating', 'comment', 'verifiedBuyer', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.productId is string && data.productId.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() > 0 && data.comment.size() <= 1000 &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    function isValidAccountRegistry(data) {
+      return data.keys().hasAll(['id', 'kind', 'ownerUid', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'kind', 'ownerUid', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 && data.id.matches('^(email|phone)_[0-9a-f]{64}$') &&
+        data.kind in ['email', 'phone'] &&
+        data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    // 1. User Profiles Collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().id == userId &&
+        (!('role' in incoming()) || incoming().role == 'shopper');
+        
+      allow update: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        (!('role' in incoming()) || incoming().role == existing().get('role', 'shopper') || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'country', 'currency', 'avatar', 'role', 'rewardPoints', 'city', 'state', 'gender', 'addressLine', 'pincode', 'isKycVerified', 'updatedAt']);
+        
+      allow delete: if isAdmin();
+
+      // User saved shipping addresses
+      match /addresses/{addressId} {
+        allow get, list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && isValidId(addressId) && isValidAddress(incoming()) &&
+          incoming().id == addressId && incoming().userId == userId;
+          
+        allow update: if isOwner(userId) && isValidId(addressId) && isValidAddress(incoming()) &&
+          incoming().id == existing().id && incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'country', 'addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'isDefault']);
+          
+        allow delete: if isOwner(userId) && isValidId(addressId);
+      }
+
+      // User active shopping cart
+      match /cart/{cartId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        
+        allow create, update: if isOwner(userId) && isValidId(cartId) && isValidCart(incoming()) &&
+          incoming().userId == userId;
+          
+        allow delete: if isOwner(userId) && isValidId(cartId);
+      }
+    }
+
+    // 2. Orders Collection
+    match /orders/{orderId} {
+      allow get: if isRealUser() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isRealUser() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow create: if isRealUser() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().id == orderId && incoming().userId == request.auth.uid;
+        
+      allow update: if isAdmin() || (
+        isRealUser() && isOwner(existing().userId) && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        !(existing().orderStatus in ['cancelled', 'Cancelled', 'Return Requested', 'Exchange in Progress']) &&
+        (
+          !(existing().orderStatus in ['delivered', 'Delivered']) ||
+          incoming().orderStatus in ['Return Requested', 'Exchange in Progress']
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'updatedAt', 'shippingAddress', 'cancellationReason', 'cancellationDate', 'deliveryNotes'])
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // 3. Reviews Collection
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true; // Public verified reviews for products
+      
+      allow create: if isSignedIn() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().id == reviewId && incoming().userId == request.auth.uid;
+        
+      allow update: if isSignedIn() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().id == existing().id && incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (existing().userId == request.auth.uid || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment']);
+        
+      allow delete: if isSignedIn() && isValidId(reviewId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Products Collection (Outfits & Clothing items)
+    match /products/{productId} {
+      allow get, list: if true; // Public catalog viewable by all store visitors
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 5. Test Connection Document (Mandatory for connection validation)
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 6. Non-PII Hashed Account Registry (Duplicate Signup Guard)
+    match /account_registry/{lookupId} {
+      allow get: if isValidId(lookupId) && lookupId.matches('^(email|phone)_[0-9a-f]{64}$');
+      allow list: if false;
+
+      allow create: if isValidId(lookupId) &&
+        isValidAccountRegistry(incoming()) &&
+        incoming().id == lookupId &&
+        (
+          (incoming().kind == 'email' &&
+            lookupId.matches('^email_[0-9a-f]{64}$') &&
+            isRealUser() &&
+            incoming().ownerUid == request.auth.uid) ||
+          (incoming().kind == 'phone' &&
+            lookupId.matches('^phone_[0-9a-f]{64}$') &&
+            (
+              (isRealUser() && incoming().ownerUid == request.auth.uid) ||
+              incoming().ownerUid == ('acct_' + lookupId[6:30])
+            ))
+        ) &&
+        !exists(/databases/$(database)/documents/account_registry/$(lookupId));
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix Luz\u0027s Bazaar",
+  "description": "A complete e-commerce platform featuring secure payments, order tracking, and home delivery for a seamless online shopping experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

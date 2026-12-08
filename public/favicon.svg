@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="luzGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#luzGrad)" />
+  <path
+    d="M21 24V20C21 13.925 25.925 9 32 9C38.075 9 43 13.925 43 20V24H49C50.657 24 52 25.343 52 27V50C52 52.761 49.761 55 47 55H17C14.239 55 12 52.761 12 50V27C12 25.343 13.343 24 15 24H21ZM26 24H38V20C38 16.686 35.314 14 32 14C28.686 14 26 16.686 26 20V24Z"
+    fill="white"
+    fill-opacity="0.95"
+  />
+  <path
+    d="M32 31L34.2 36.2L39.8 36.7L35.5 40.4L36.8 46L32 43L27.2 46L28.5 40.4L24.2 36.7L29.8 36.2L32 31Z"
+    fill="#facc15"
+  />
+</svg>

@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with personal details, country, currency preferences, and shopping tier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "country": { "type": "string", "maxLength": 60 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["student", "shopper", "creator", "crypto_trader"] },
+        "rewardPoints": { "type": "number" },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "gender": { "type": "string", "maxLength": 50 },
+        "addressLine": { "type": "string", "maxLength": 200 },
+        "pincode": { "type": "string", "maxLength": 30 },
+        "isKycVerified": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "createdAt"]
+    },
+    "UserAddress": {
+      "title": "UserAddress",
+      "description": "Saved shipping address for worldwide order delivery",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "country": { "type": "string", "maxLength": 60 },
+        "addressLine1": { "type": "string", "maxLength": 200 },
+        "addressLine2": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "postalCode": { "type": "string", "maxLength": 20 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "fullName", "phone", "country", "addressLine1", "city", "postalCode"]
+    },
+    "CartDocument": {
+      "title": "CartDocument",
+      "description": "Persistent shopping cart for a worldwide shopper",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "string", "maxLength": 20000 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "items", "updatedAt"]
+    },
+    "BazaarOrder": {
+      "title": "BazaarOrder",
+      "description": "Worldwide e-commerce purchase order with tracking and invoice info",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 100 },
+        "items": { "type": "string", "maxLength": 30000 },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "paymentStatus": { "type": "string", "enum": ["paid", "cash_on_delivery", "pending"] },
+        "orderStatus": { "type": "string", "enum": ["Confirmed", "Paid", "Shipped", "Out for Delivery", "Delivered", "Cancelled", "Return Requested", "Exchange in Progress", "placed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"] },
+        "shippingAddress": { "type": "string", "maxLength": 2000 },
+        "trackingNumber": { "type": "string", "maxLength": 100 },
+        "carrier": { "type": "string", "maxLength": 80 },
+        "estimatedDelivery": { "type": "string", "maxLength": 100 },
+        "deliveryNotes": { "type": "string", "maxLength": 500 },
+        "cjOrderId": { "type": "string", "maxLength": 128 },
+        "cjOrderStatus": { "type": "string", "maxLength": 60 },
+        "cancellationReason": { "type": "string", "maxLength": 500 },
+        "cancellationDate": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "orderNumber", "totalAmount", "currency", "paymentMethod", "orderStatus", "createdAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified global customer review on an item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userCountry": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "verifiedBuyer": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "productId", "userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "OutfitProduct": {
+      "title": "OutfitProduct",
+      "description": "Fashion & clothing outfit item with sizes, multi-angle images, pricing and inventory count",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "product_name": { "type": "string", "maxLength": 200 },
+        "price": { "type": "number" },
+        "images_urls": { "type": "array", "items": { "type": "string" } },
+        "sizes": { "type": "array", "items": { "type": "string" } },
+        "stock_quantity": { "type": "number" },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "fabric": { "type": "string", "maxLength": 100 },
+        "inStock": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "product_name", "price", "images_urls", "sizes", "stock_quantity", "createdAt"]
+    },
+    "AccountRegistryEntry": {
+      "title": "AccountRegistryEntry",
+      "description": "Non-PII hashed identifier lookup record used to prevent duplicate email or phone signups",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["email", "phone"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "kind", "ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "OutfitProduct" },
+      "description": "Public catalog collection for fashion outfits and clothing inventory"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Stores user profile data, shopping preferences, country, and loyalty tier"
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "UserAddress" },
+      "description": "Stores user saved global delivery shipping addresses"
+    },
+    "/users/{userId}/cart/current": {
+      "schema": { "$ref": "CartDocument" },
+      "description": "Stores active shopping cart items synchronized across devices"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "BazaarOrder" },
+      "description": "Stores customer purchase orders with status tracking and invoice details"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "ProductReview" },
+      "description": "Stores worldwide verified customer ratings and product reviews"
+    },
+    "/account_registry/{lookupId}": {
+      "schema": { "$ref": "AccountRegistryEntry" },
+      "description": "Non-PII SHA-256 hashed email/phone existence registry for duplicate signup prevention"
+    }
+  }
+}

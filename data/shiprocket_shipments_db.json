@@ -1,0 +1,32 @@
+[
+  {
+    "shipmentId": "SR_SHIP_432365",
+    "orderId": "ADM_TEST_01",
+    "awbCode": "SR_DELHIVERY_157496649",
+    "courierName": "Delhivery Surface Express",
+    "courierPartner": "Delhivery Surface Express via Shiprocket",
+    "pickupHub": "Surat Central Textile Fulfillment Hub (WH_01)",
+    "pickupPincode": "395002",
+    "destinationPincode": "800001",
+    "destinationCity": "Patna",
+    "destinationState": "Bihar",
+    "customerName": "Admin Test",
+    "customerPhone": "9876543210",
+    "customerAddress": "",
+    "status": "SURAT_CENTRAL_ACCEPTED",
+    "statusDescription": "Dispatched to Surat Central Logistics Fulfillment Hub",
+    "trackingUrl": "https://shiprocket.co/tracking/SR_DELHIVERY_157496649",
+    "cartItems": [
+      {
+        "id": "p1",
+        "title": "Cotton Shirt",
+        "quantity": 1,
+        "price": 1999
+      }
+    ],
+    "totalAmount": 1999,
+    "paymentMethod": "COD",
+    "estimatedDeliveryDays": 3,
+    "passedAt": "2026-11-14T08:20:32.365Z"
+  }
+]

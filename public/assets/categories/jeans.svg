@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="denimBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="jeanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#denimBg)" />
+  <path d="M38 28 L82 28 L78 94 L62 94 L60 56 L58 94 L42 94 Z" fill="url(#jeanGrad)" stroke="#93c5fd" stroke-width="1.5" stroke-linejoin="round" />
+  <path d="M38 36 L82 36" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3,2" />
+  <path d="M44 42 Q50 50 56 42" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2,1" />
+  <path d="M64 42 Q70 50 76 42" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2,1" />
+  <text x="60" y="108" font-size="10" font-family="system-ui, -apple-system, sans-serif" font-weight="800" fill="#f8fafc" text-anchor="middle" letter-spacing="1">JEANS</text>
+</svg>
