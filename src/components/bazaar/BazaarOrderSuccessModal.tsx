@@ -12,10 +12,12 @@ import {
   Smartphone
 } from 'lucide-react';
 import { OrderItem } from '../../data/bazaarProducts';
+import { SupportedCurrency, formatPrice } from '../../utils/currency';
 
 interface BazaarOrderSuccessModalProps {
   isOpen: boolean;
   order: OrderItem | null;
+  selectedCurrency?: SupportedCurrency;
   onClose: () => void;
   onTrackOrder: (order: OrderItem) => void;
   onContinueShopping: () => void;
@@ -24,6 +26,7 @@ interface BazaarOrderSuccessModalProps {
 export const BazaarOrderSuccessModal: React.FC<BazaarOrderSuccessModalProps> = ({
   isOpen,
   order,
+  selectedCurrency = 'INR',
   onClose,
   onTrackOrder,
   onContinueShopping
@@ -84,7 +87,7 @@ export const BazaarOrderSuccessModal: React.FC<BazaarOrderSuccessModalProps> = (
               </p>
               <div className="flex items-center gap-2 mt-1">
                 <span className="font-extrabold text-slate-900">
-                  ₹{order.totalPrice.toLocaleString()}
+                  {formatPrice(order.totalPrice, selectedCurrency)}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-white border border-slate-200 text-slate-700">
                   {order.paymentMethod === 'COD' && <Banknote className="w-3 h-3 text-emerald-600" />}

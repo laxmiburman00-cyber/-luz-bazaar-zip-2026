@@ -1895,7 +1895,7 @@ export const BazaarOrdersView: React.FC<BazaarOrdersViewProps> = ({
                         ? 'Exchange Shoe Size'
                         : 'Exchange Size'}
                     </h3>
-                    <p className="text-[10px] text-teal-100">Free doorstep replacement • ₹0 charge</p>
+                    <p className="text-[10px] text-teal-100">Free doorstep replacement • {formatWorldwidePrice(0, selectedCurrency)} charge</p>
                   </div>
                 </div>
                 <button

@@ -2830,9 +2830,10 @@ async function startServer() {
   // ============================================================================
   const handleSendOtpRoute = async (req: any, res: any) => {
     try {
-      const rawNumber = req.body?.numbers || req.body?.phone || req.body?.mobile || req.body?.phoneNumber || '';
+      const rawNumber = req.body?.phone || req.body?.numbers || req.body?.mobile || req.body?.phoneNumber || '';
       const result = await dispatchSmsOtpChallenge({
         rawPhone: rawNumber,
+        dialCode: req.body?.dialCode,
         reason: req.body?.reason,
         mode: req.body?.mode,
         orderId: req.body?.orderId || req.body?.orderNumber,
@@ -2851,11 +2852,12 @@ async function startServer() {
 
   const handleVerifyOtpRoute = async (req: any, res: any) => {
     try {
-      const rawNumber = req.body?.numbers || req.body?.phone || req.body?.mobile || req.body?.phoneNumber || '';
+      const rawNumber = req.body?.phone || req.body?.numbers || req.body?.mobile || req.body?.phoneNumber || '';
       const rawOtp = req.body?.otp || req.body?.otpCode || '';
       const otpToken = req.body?.otpToken || req.body?.challengeToken || '';
       const result = await verifySmsOtpChallenge({
         rawPhone: rawNumber,
+        dialCode: req.body?.dialCode,
         rawOtp,
         otpToken,
         mode: req.body?.mode,

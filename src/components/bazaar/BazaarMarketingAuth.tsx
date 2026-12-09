@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Loader2, 
@@ -14,9 +14,21 @@ import {
   RotateCcw,
   AlertCircle,
   AlertTriangle,
-  ExternalLink
+  ExternalLink,
+  ChevronDown,
+  Check
 } from 'lucide-react';
 import { UserProfile } from '../../types';
+import { SupportedCurrency } from '../../utils/currency';
+import {
+  PHONE_COUNTRIES,
+  PhoneCountryOption,
+  getDefaultCountryForCurrency,
+  sanitizePhoneDigits,
+  isValidInternationalDigits,
+  formatPhoneWithDial,
+  buildE164Phone
+} from '../../utils/phoneCountries';
 import {
   loginWithEmail,
   signUpWithEmail,
@@ -39,6 +51,7 @@ interface BazaarMarketingAuthProps {
   isEntranceGateway?: boolean;
   embedded?: boolean;
   redirectNotice?: string | null;
+  selectedCurrency?: SupportedCurrency | string;
 }
 
 export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
@@ -47,10 +60,24 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
   initialMode = 'login',
   isEntranceGateway = false,
   embedded = false,
-  redirectNotice = null
+  redirectNotice = null,
+  selectedCurrency
 }) => {
+  const resolvedCurrency: SupportedCurrency | string = (() => {
+    if (selectedCurrency) return selectedCurrency;
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('luz_selected_currency') || 'INR';
+    }
+    return 'INR';
+  })();
+
   const [formType, setFormType] = useState<'login' | 'signup'>(initialMode);
   const [authMethod, setAuthMethod] = useState<'phone' | 'email'>('phone');
+  const [selectedCountry, setSelectedCountry] = useState<PhoneCountryOption>(() =>
+    getDefaultCountryForCurrency(resolvedCurrency)
+  );
+  const [isCountryMenuOpen, setIsCountryMenuOpen] = useState(false);
+  const countryDropdownRef = useRef<HTMLDivElement>(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [otpToken, setOtpToken] = useState('');
@@ -70,6 +97,34 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [showTermsModal, setShowTermsModal] = useState(false);
+
+  useEffect(() => {
+    setSelectedCountry(getDefaultCountryForCurrency(resolvedCurrency));
+    setIsCountryMenuOpen(false);
+    setIsOtpSent(false);
+    setOtpToken('');
+    setOtp('');
+  }, [resolvedCurrency]);
+
+  useEffect(() => {
+    if (!isCountryMenuOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (countryDropdownRef.current && !countryDropdownRef.current.contains(event.target as Node)) {
+        setIsCountryMenuOpen(false);
+      }
+    };
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsCountryMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscapeKey);
+    };
+  }, [isCountryMenuOpen]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -102,11 +157,16 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
       setErrorMessage('Please enter your full name to create an account.');
       return;
     }
-    const clean = phoneNumber.replace(/\D/g, '').slice(-10);
-    if (clean.length < 10) {
-      setErrorMessage('Please enter a valid 10-digit mobile number.');
+    const cleanDigits = sanitizePhoneDigits(phoneNumber);
+    if (!isValidInternationalDigits(cleanDigits)) {
+      setErrorMessage('Please enter a valid mobile number (7 to 15 digits).');
       return;
     }
+    const e164Phone = buildE164Phone(selectedCountry.dial, cleanDigits);
+    const formattedPhone = formatPhoneWithDial(selectedCountry.dial, cleanDigits);
+    const registryPhone =
+      selectedCountry.dial === '+91' && cleanDigits.length === 10 ? cleanDigits : e164Phone;
+
     setErrorMessage(null);
     setSuccessMessage(null);
     setFast2smsNotice(null);
@@ -114,7 +174,7 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
 
     try {
       if (formType === 'signup') {
-        const dupCheck = await checkAccountExistsInDatabase({ phone: clean });
+        const dupCheck = await checkAccountExistsInDatabase({ phone: registryPhone });
         if (dupCheck.phoneExists) {
           switchToLoginWithNotice('Account already exists. Please login instead.');
           return;
@@ -133,8 +193,10 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            numbers: clean,
-            phone: clean,
+            numbers: registryPhone,
+            phone: e164Phone,
+            dialCode: selectedCountry.dial,
+            countryCode: selectedCountry.code,
             mode: formType,
             reason: formType === 'signup' ? 'Luz Bazaar Sign Up' : 'Luz Bazaar Login'
           })
@@ -163,8 +225,10 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              numbers: clean,
-              phone: clean,
+              numbers: registryPhone,
+              phone: e164Phone,
+              dialCode: selectedCountry.dial,
+              countryCode: selectedCountry.code,
               mode: formType,
               reason: formType === 'signup' ? 'Luz Bazaar Sign Up' : 'Luz Bazaar Login'
             })
@@ -210,7 +274,7 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
       setIsOtpSent(true);
       setResendCountdown(30);
       setOtp('');
-      setSuccessMessage(`✓ Real SMS OTP dispatched to +91 ${clean}. Please enter the exact 6-digit code sent to your phone.`);
+      setSuccessMessage(`✓ Real SMS OTP dispatched to ${formattedPhone}. Please enter the exact 6-digit code sent to your phone.`);
 
       if (data.fast2smsNotice) {
         setFast2smsNotice(data.fast2smsNotice);
@@ -231,11 +295,16 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
       setErrorMessage('Please agree to the Terms & Conditions and Privacy Policy.');
       return;
     }
-    const clean = phoneNumber.replace(/\D/g, '').slice(-10);
-    if (clean.length < 10) {
-      setErrorMessage('Please enter a valid 10-digit mobile number.');
+    const cleanDigits = sanitizePhoneDigits(phoneNumber);
+    if (!isValidInternationalDigits(cleanDigits)) {
+      setErrorMessage('Please enter a valid mobile number (7 to 15 digits).');
       return;
     }
+    const e164Phone = buildE164Phone(selectedCountry.dial, cleanDigits);
+    const formattedPhone = formatPhoneWithDial(selectedCountry.dial, cleanDigits);
+    const registryPhone =
+      selectedCountry.dial === '+91' && cleanDigits.length === 10 ? cleanDigits : e164Phone;
+
     if (!isOtpSent || !otpToken) {
       setErrorMessage('Please click "Get SMS OTP" first to receive a real OTP on your mobile.');
       return;
@@ -251,7 +320,7 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
 
     try {
       if (formType === 'signup') {
-        const dupCheck = await checkAccountExistsInDatabase({ phone: clean });
+        const dupCheck = await checkAccountExistsInDatabase({ phone: registryPhone });
         if (dupCheck.phoneExists) {
           switchToLoginWithNotice('Account already exists. Please login instead.');
           setIsLoading(false);
@@ -273,8 +342,10 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            numbers: clean,
-            phone: clean,
+            numbers: registryPhone,
+            phone: e164Phone,
+            dialCode: selectedCountry.dial,
+            countryCode: selectedCountry.code,
             otp: enteredOtp,
             otpToken,
             mode: formType,
@@ -308,8 +379,10 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              numbers: clean,
-              phone: clean,
+              numbers: registryPhone,
+              phone: e164Phone,
+              dialCode: selectedCountry.dial,
+              countryCode: selectedCountry.code,
               otp: enteredOtp,
               otpToken,
               mode: formType,
@@ -354,11 +427,10 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
       // 3. Verified by server - clear OTP challenge and issue session
       setOtpToken('');
       setIsOtpSent(false);
-      const displayName = fullName.trim() || `Customer ${clean.slice(-4)}`;
-      const formattedPhone = clean.length === 10 ? `+91 ${clean}` : `+${clean}`;
+      const displayName = fullName.trim() || `Customer ${cleanDigits.slice(-4)}`;
       
-      const fbUser = await loginWithPhone(clean, displayName);
-      const userId = fbUser?.uid || `CUST-${clean.slice(-10)}`;
+      const fbUser = await loginWithPhone(formattedPhone, displayName);
+      const userId = fbUser?.uid || `CUST-${registryPhone.replace(/^\+/, '')}`;
       const userEmail = sanitizeUserEmail(fbUser?.email);
 
       persistCustomerSessionToken({
@@ -373,7 +445,7 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
       await registerAccountInDatabase({
         uid: userId,
         email: userEmail,
-        phone: clean,
+        phone: registryPhone,
         displayName,
         provider: 'phone_otp',
         sessionToken: serverSessionToken
@@ -395,7 +467,7 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
           ...baseAddr,
           name: displayName,
           phone: formattedPhone,
-          country: baseAddr.country || 'India',
+          country: baseAddr.country || selectedCountry.name,
           addressLine: baseAddr.addressLine || '',
           city: baseAddr.city || '',
           state: baseAddr.state || '',
@@ -893,22 +965,34 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
                   </div>
                 )}
 
-                {/* Mobile Number Input with Luminous Sky-Gold Prefix */}
-                <div className="space-y-1">
+                {/* Mobile Number Input with Auto-Synced Clickable Country Code Selector */}
+                <div className="space-y-1 relative" ref={countryDropdownRef}>
                   <label className="text-[11px] font-semibold text-[#083D6B] block">Mobile Phone Number</label>
                   <div className="flex items-center border border-[#BAE6FD] rounded-xl bg-white overflow-hidden focus-within:border-[#0284C7] focus-within:ring-2 focus-within:ring-[#FFE64D]/50 transition-all shadow-2xs">
-                    <div className="flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-[#083D6B] border-r border-[#BAE6FD] bg-gradient-to-b from-[#EFF8FF] to-[#FEFCE8] select-none shrink-0">
-                      <span className="leading-none">🇮🇳</span>
-                      <span>+91</span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsCountryMenuOpen((prev) => !prev)}
+                      aria-haspopup="listbox"
+                      aria-expanded={isCountryMenuOpen}
+                      aria-label="Select country dial code"
+                      className="flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-[#083D6B] border-r border-[#BAE6FD] bg-gradient-to-b from-[#EFF8FF] to-[#FEFCE8] hover:from-[#E0F2FE] hover:to-[#FEF08A] transition-colors cursor-pointer select-none shrink-0"
+                    >
+                      <span className="leading-none">{selectedCountry.flag}</span>
+                      <span>{selectedCountry.dial}</span>
+                      <ChevronDown
+                        className={`w-3 h-3 text-[#0284C7] transition-transform duration-150 ${
+                          isCountryMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
                     <input
                       type="tel"
                       inputMode="numeric"
-                      maxLength={10}
-                      placeholder="10-digit mobile"
+                      maxLength={15}
+                      placeholder="Enter mobile number"
                       value={phoneNumber}
                       onChange={(e) => {
-                        setPhoneNumber(e.target.value.replace(/\D/g, ''));
+                        setPhoneNumber(sanitizePhoneDigits(e.target.value));
                         if (errorMessage) setErrorMessage(null);
                         if (isOtpSent || otpToken) {
                           setIsOtpSent(false);
@@ -923,6 +1007,50 @@ export const BazaarMarketingAuth: React.FC<BazaarMarketingAuthProps> = ({
                       <Smartphone className="w-3.5 h-3.5" />
                     </div>
                   </div>
+
+                  {isCountryMenuOpen && (
+                    <div
+                      role="listbox"
+                      aria-label="Country dial codes"
+                      className="absolute left-0 top-full mt-1.5 z-50 w-full max-h-52 overflow-y-auto bg-white border border-[#BAE6FD] rounded-xl shadow-[0_12px_28px_-6px_rgba(3,105,161,0.22)] py-1"
+                    >
+                      {PHONE_COUNTRIES.map((country) => {
+                        const isSelected = country.code === selectedCountry.code;
+                        return (
+                          <button
+                            key={country.code}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setSelectedCountry(country);
+                              setIsCountryMenuOpen(false);
+                              if (errorMessage) setErrorMessage(null);
+                              if (isOtpSent || otpToken) {
+                                setIsOtpSent(false);
+                                setOtpToken('');
+                                setOtp('');
+                              }
+                            }}
+                            className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#EFF8FF] text-[#0369A1] font-bold'
+                                : 'text-slate-700 hover:bg-slate-50 font-medium'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="text-sm leading-none shrink-0">{country.flag}</span>
+                              <span className="truncate">{country.name}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5 shrink-0 font-bold text-[#083D6B]">
+                              <span>{country.dial}</span>
+                              {isSelected && <Check className="w-3.5 h-3.5 text-[#0284C7]" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* Clean OTP Verification Input Box */}

@@ -2,10 +2,43 @@
   "cronSchedule": "0 0 * * *",
   "frequencyDescription": "Daily at 00:00 UTC (Every 24 hours)",
   "active": true,
-  "totalExecutions": 25,
-  "lastRun": "2026-12-08T04:22:27.856Z",
-  "nextScheduledRun": "2026-12-09T00:00:00.000Z",
+  "totalExecutions": 28,
+  "lastRun": "2026-12-09T08:24:54.825Z",
+  "nextScheduledRun": "2026-12-10T00:00:00.000Z",
   "runsHistory": [
+    {
+      "runId": "CRON_SYNC_1796804694897",
+      "timestamp": "2026-12-09T08:24:54.825Z",
+      "triggerSource": "SERVER_BOOT_INITIAL_SYNC",
+      "totalProducts": 223,
+      "inStockCount": 159,
+      "outOfStockCount": 64,
+      "lowStockCount": 0,
+      "statusChanges": [],
+      "nextScheduledRun": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "runId": "CRON_SYNC_1796804416063",
+      "timestamp": "2026-12-09T08:20:16.012Z",
+      "triggerSource": "SERVER_BOOT_INITIAL_SYNC",
+      "totalProducts": 223,
+      "inStockCount": 159,
+      "outOfStockCount": 64,
+      "lowStockCount": 0,
+      "statusChanges": [],
+      "nextScheduledRun": "2026-12-10T00:00:00.000Z"
+    },
+    {
+      "runId": "CRON_SYNC_1796804349428",
+      "timestamp": "2026-12-09T08:19:09.387Z",
+      "triggerSource": "SERVER_BOOT_INITIAL_SYNC",
+      "totalProducts": 223,
+      "inStockCount": 159,
+      "outOfStockCount": 64,
+      "lowStockCount": 0,
+      "statusChanges": [],
+      "nextScheduledRun": "2026-12-10T00:00:00.000Z"
+    },
     {
       "runId": "CRON_SYNC_1796703747904",
       "timestamp": "2026-12-08T04:22:27.856Z",

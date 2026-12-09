@@ -573,9 +573,22 @@ function normalizeEmailForRegistry(raw?: string | null): string {
 }
 
 function normalizePhoneForRegistry(raw?: string | null): string {
-  const digits = String(raw || '').replace(/\D/g, '').slice(-10);
-  if (digits.length !== 10 || /^0{10}$/.test(digits)) return '';
-  return digits;
+  const trimmed = String(raw || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits || /^0+$/.test(digits)) return '';
+  if (trimmed.startsWith('+')) {
+    if (digits.startsWith('91') && digits.length === 12) {
+      return digits.slice(2);
+    }
+    if (digits.length >= 7 && digits.length <= 15) {
+      return `+${digits}`;
+    }
+    return '';
+  }
+  if (digits.length === 10) return digits;
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length >= 7 && digits.length <= 15) return digits;
+  return '';
 }
 
 export async function hashAccountLookupKey(kind: 'email' | 'phone', normalizedValue: string): Promise<string> {
@@ -902,10 +915,32 @@ export async function loginWithEmail(email: string, pass: string) {
 }
 
 export async function loginWithPhone(phoneNumber: string, displayName?: string) {
-  const cleanPhone = phoneNumber.replace(/\D/g, '').slice(-10);
-  const customerName = displayName || `Customer ${cleanPhone.slice(-4)}`;
-  const formattedPhone = cleanPhone.length === 10 ? `+91 ${cleanPhone}` : `+${cleanPhone}`;
-  const uid = `CUST-${cleanPhone}`;
+  const trimmed = String(phoneNumber || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  const isIndiaExplicit10 = trimmed.startsWith('+91') && digits.length === 12;
+  const isIndiaBare10 = !trimmed.startsWith('+') && digits.length === 10;
+
+  let uidDigits = digits;
+  let formattedPhone = trimmed;
+  let e164Phone = trimmed.startsWith('+') ? `+${digits}` : `+${digits}`;
+
+  if (isIndiaExplicit10 || isIndiaBare10) {
+    const nat10 = digits.slice(-10);
+    uidDigits = nat10;
+    formattedPhone = `+91 ${nat10}`;
+    e164Phone = `+91${nat10}`;
+  } else if (trimmed.startsWith('+')) {
+    uidDigits = digits;
+    formattedPhone = trimmed;
+    e164Phone = `+${digits}`;
+  } else {
+    uidDigits = digits;
+    formattedPhone = `+${digits}`;
+    e164Phone = `+${digits}`;
+  }
+
+  const customerName = displayName || `Customer ${uidDigits.slice(-4)}`;
+  const uid = `CUST-${uidDigits}`;
 
   persistLocalActiveSession({
     uid,
@@ -917,7 +952,7 @@ export async function loginWithPhone(phoneNumber: string, displayName?: string) 
 
   return {
     uid,
-    phoneNumber: `+91${cleanPhone}`,
+    phoneNumber: e164Phone,
     email: '',
     displayName: customerName,
     isAnonymous: false,

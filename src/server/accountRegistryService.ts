@@ -62,11 +62,30 @@ export function normalizeRegistryEmail(raw: unknown): string {
 }
 
 export function normalizeRegistryPhone(raw: unknown): string {
-  const digits = String(raw || '').replace(/\D/g, '').slice(-10);
-  if (digits.length !== 10 || /^0{10}$/.test(digits)) {
+  const trimmed = String(raw || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits || /^0+$/.test(digits)) {
     return '';
   }
-  return digits;
+  if (trimmed.startsWith('+')) {
+    if (digits.startsWith('91') && digits.length === 12) {
+      return digits.slice(2);
+    }
+    if (digits.length >= 7 && digits.length <= 15) {
+      return `+${digits}`;
+    }
+    return '';
+  }
+  if (digits.length === 10) {
+    return digits;
+  }
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length >= 7 && digits.length <= 15) {
+    return digits;
+  }
+  return '';
 }
 
 export function hashRegistryLookupId(kind: 'email' | 'phone', normalizedValue: string): string {

@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { BazaarProduct } from '../../data/bazaarProducts';
 import { ChevronRight, PackageOpen, Sparkles } from 'lucide-react';
 import { handleImageFallback } from '../../utils/imageFallback';
+import { SupportedCurrency, formatPrice } from '../../utils/currency';
 
 interface BazaarCategoriesViewProps {
   products: BazaarProduct[];
+  selectedCurrency?: SupportedCurrency;
   onSelectSubcategory: (categoryName: string, subcategoryTitle: string) => void;
   onSelectProduct?: (product: BazaarProduct) => void;
   onOpenSearch?: () => void;
@@ -56,6 +58,7 @@ function getSubcategoryUnitLabel(subName: string, count: number): string {
 
 export const BazaarCategoriesView: React.FC<BazaarCategoriesViewProps> = ({
   products,
+  selectedCurrency = 'INR',
   onSelectSubcategory,
   onSelectProduct,
 }) => {
@@ -334,7 +337,7 @@ export const BazaarCategoriesView: React.FC<BazaarCategoriesViewProps> = ({
                     {prod.title}
                   </p>
                   <span className="text-[11px] font-black text-pink-700">
-                    ₹{Math.round(prod.price).toLocaleString('en-IN')}
+                    {formatPrice(prod.price, selectedCurrency)}
                   </span>
                 </button>
               ))}

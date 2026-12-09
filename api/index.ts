@@ -168,9 +168,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   ) {
     try {
       const body = await parseBody(req);
-      const rawPhone = body.numbers || body.phone || body.mobile || body.phoneNumber || '';
+      const rawPhone = body.phone || body.numbers || body.mobile || body.phoneNumber || '';
       const result = await dispatchSmsOtpChallenge({
         rawPhone,
+        dialCode: body.dialCode,
         reason: body.reason,
         mode: body.mode,
         orderId: body.orderId || body.orderNumber,
@@ -200,11 +201,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   ) {
     try {
       const body = await parseBody(req);
-      const rawPhone = body.numbers || body.phone || body.mobile || body.phoneNumber || '';
+      const rawPhone = body.phone || body.numbers || body.mobile || body.phoneNumber || '';
       const rawOtp = body.otp || body.otpCode || '';
       const otpToken = body.otpToken || body.challengeToken || '';
       const result = await verifySmsOtpChallenge({
         rawPhone,
+        dialCode: body.dialCode,
         rawOtp,
         otpToken,
         mode: body.mode,

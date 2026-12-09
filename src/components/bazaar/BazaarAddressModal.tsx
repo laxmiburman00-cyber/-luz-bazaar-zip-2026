@@ -337,7 +337,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Rahul Sharma / Sarah Jenkins"
+              placeholder=""
               required
               className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-semibold shadow-2xs"
             />
@@ -358,7 +358,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/[^\d\s-]/g, ''))}
                   required
-                  placeholder="10-digit number"
+                  placeholder=""
                   className="w-full px-2.5 py-2 text-xs focus:outline-none font-semibold"
                 />
               </div>
@@ -372,7 +372,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
                 type="text"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.toUpperCase())}
-                placeholder="e.g. 110001 / 832108"
+                placeholder=""
                 required
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-mono font-bold shadow-2xs"
               />
@@ -388,7 +388,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
               type="text"
               value={houseFlatBuilding}
               onChange={(e) => setHouseFlatBuilding(e.target.value)}
-              placeholder="e.g. Flat 402, Shivam Enclave, Tower B"
+              placeholder=""
               required
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-medium shadow-2xs"
             />
@@ -403,7 +403,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
               type="text"
               value={areaStreet}
               onChange={(e) => setAreaStreet(e.target.value)}
-              placeholder="e.g. MG Road, Near Market Square"
+              placeholder=""
               required
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-medium shadow-2xs"
             />
@@ -419,7 +419,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
               type="text"
               value={landmark}
               onChange={(e) => setLandmark(e.target.value)}
-              placeholder="e.g. Near City Hospital / Opp. Petrol Pump / Metro Gate 3"
+              placeholder=""
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-medium shadow-2xs"
             />
           </div>
@@ -434,7 +434,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Patna / Mumbai"
+                placeholder=""
                 required
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-bold shadow-2xs"
               />
@@ -463,7 +463,7 @@ export const BazaarAddressModal: React.FC<BazaarAddressModalProps> = ({
                   type="text"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  placeholder="State / Region"
+                  placeholder=""
                   required
                   className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-pink-600 font-bold shadow-2xs"
                 />

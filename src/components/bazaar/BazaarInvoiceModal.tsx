@@ -381,9 +381,9 @@ export const generateInvoiceHtml = (order: OrderItem, selectedCurrency: Supporte
               <td style="font-family: 'JetBrains Mono', monospace;">6204</td>
               <td><strong>${order.selectedSize}</strong></td>
               <td><strong>${order.quantity}</strong></td>
-              <td>₹${taxableAmount.toLocaleString('en-IN')}</td>
-              <td>₹${gstAmount.toLocaleString('en-IN')}</td>
-              <td style="text-align: right; font-weight: 800; color: #0f172a;">₹${totalAmount.toLocaleString('en-IN')}</td>
+              <td>${formatWorldwidePrice(taxableAmount, selectedCurrency)}</td>
+              <td>${formatWorldwidePrice(gstAmount, selectedCurrency)}</td>
+              <td style="text-align: right; font-weight: 800; color: #0f172a;">${formatWorldwidePrice(totalAmount, selectedCurrency)}</td>
             </tr>
           </tbody>
         </table>
@@ -404,19 +404,19 @@ export const generateInvoiceHtml = (order: OrderItem, selectedCurrency: Supporte
         <div class="summary-card">
           <div class="summary-row">
             <span>Taxable Amount:</span>
-            <span>₹${taxableAmount.toLocaleString('en-IN')}</span>
+            <span>${formatWorldwidePrice(taxableAmount, selectedCurrency)}</span>
           </div>
           <div class="summary-row">
             <span>Integrated GST (IGST 5%):</span>
-            <span>₹${gstAmount.toLocaleString('en-IN')}</span>
+            <span>${formatWorldwidePrice(gstAmount, selectedCurrency)}</span>
           </div>
           <div class="summary-row">
             <span>Doorstep Delivery:</span>
-            <span style="color: #16a34a; font-weight: 700;">FREE (₹0)</span>
+            <span style="color: #16a34a; font-weight: 700;">FREE (${formatWorldwidePrice(0, selectedCurrency)})</span>
           </div>
           <div class="summary-total">
             <span>Total Paid Amount:</span>
-            <span>₹${totalAmount.toLocaleString('en-IN')}</span>
+            <span>${formatWorldwidePrice(totalAmount, selectedCurrency)}</span>
           </div>
         </div>
       </div>
@@ -678,8 +678,8 @@ export const BazaarInvoiceModal: React.FC<BazaarInvoiceModalProps> = ({
                   <td className="p-2 sm:p-2.5 font-mono text-[11px] text-slate-600">6204</td>
                   <td className="p-2 sm:p-2.5 font-bold text-slate-800">{order.selectedSize}</td>
                   <td className="p-2 sm:p-2.5 font-bold text-slate-800">{order.quantity}</td>
-                  <td className="p-2 sm:p-2.5 font-medium text-slate-700">₹{taxableAmount.toLocaleString('en-IN')}</td>
-                  <td className="p-2 sm:p-2.5 font-medium text-slate-700">₹{gstAmount.toLocaleString('en-IN')}</td>
+                  <td className="p-2 sm:p-2.5 font-medium text-slate-700">{formatWorldwidePrice(taxableAmount, selectedCurrency)}</td>
+                  <td className="p-2 sm:p-2.5 font-medium text-slate-700">{formatWorldwidePrice(gstAmount, selectedCurrency)}</td>
                   <td className="p-2 sm:p-2.5 text-right font-black text-slate-900">
                     {formatWorldwidePrice(totalAmount, selectedCurrency)}
                   </td>
@@ -708,15 +708,15 @@ export const BazaarInvoiceModal: React.FC<BazaarInvoiceModalProps> = ({
             <div className="bg-yellow-50/80 border-2 border-yellow-300 rounded-xl p-2.5 space-y-1 shadow-2xs">
               <div className="flex justify-between text-[11px] text-slate-600">
                 <span>Taxable Amount:</span>
-                <span className="font-bold text-slate-900">₹{taxableAmount.toLocaleString('en-IN')}</span>
+                <span className="font-bold text-slate-900">{formatWorldwidePrice(taxableAmount, selectedCurrency)}</span>
               </div>
               <div className="flex justify-between text-[11px] text-slate-600">
                 <span>IGST (5% Integrated GST):</span>
-                <span className="font-bold text-slate-900">₹{gstAmount.toLocaleString('en-IN')}</span>
+                <span className="font-bold text-slate-900">{formatWorldwidePrice(gstAmount, selectedCurrency)}</span>
               </div>
               <div className="flex justify-between text-[11px] text-slate-600">
                 <span>Doorstep Express Shipping:</span>
-                <span className="font-black text-emerald-700 uppercase">FREE (₹0)</span>
+                <span className="font-black text-emerald-700 uppercase">FREE ({formatWorldwidePrice(0, selectedCurrency)})</span>
               </div>
               <div className="flex justify-between text-xs sm:text-sm font-black text-slate-950 pt-1.5 border-t border-dashed border-yellow-400">
                 <span>Total Amount Paid:</span>

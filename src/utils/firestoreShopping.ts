@@ -14,41 +14,24 @@ import { db, auth, handleFirestoreError, OperationType, isRealAuthenticatedFireb
 import { OrderItem, BazaarProduct } from '../data/bazaarProducts';
 import { CartItem as BazaarCartItem } from '../components/bazaar/BazaarCartDrawer';
 
-export type SupportedCurrency = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'CAD' | 'AUD';
+import {
+  SupportedCurrency,
+  CurrencyConfig,
+  CURRENCY_CONFIGS,
+  convertPrice,
+  convertFromINR,
+  formatPrice,
+  formatWorldwidePrice,
+} from './currency';
 
-export interface CurrencyConfig {
-  code: SupportedCurrency;
-  symbol: string;
-  rateAgainstINR: number; // 1 INR in this currency
-  flag: string;
-  name: string;
-}
-
-export const CURRENCY_CONFIGS: Record<SupportedCurrency, CurrencyConfig> = {
-  INR: { code: 'INR', symbol: '₹', rateAgainstINR: 1, flag: '🇮🇳', name: 'Indian Rupee' },
-  USD: { code: 'USD', symbol: '$', rateAgainstINR: 0.0115, flag: '🇺🇸', name: 'US Dollar' },
-  EUR: { code: 'EUR', symbol: '€', rateAgainstINR: 0.0108, flag: '🇪🇺', name: 'Euro' },
-  GBP: { code: 'GBP', symbol: '£', rateAgainstINR: 0.0092, flag: '🇬🇧', name: 'British Pound' },
-  AED: { code: 'AED', symbol: 'د.إ', rateAgainstINR: 0.042, flag: '🇦🇪', name: 'UAE Dirham' },
-  CAD: { code: 'CAD', symbol: 'CA$', rateAgainstINR: 0.016, flag: '🇨🇦', name: 'Canadian Dollar' },
-  AUD: { code: 'AUD', symbol: 'AU$', rateAgainstINR: 0.018, flag: '🇦🇺', name: 'Australian Dollar' },
+export {
+  CURRENCY_CONFIGS,
+  convertPrice,
+  convertFromINR,
+  formatPrice,
+  formatWorldwidePrice,
 };
-
-export function convertFromINR(amountINR: number, targetCurrency: SupportedCurrency | string = 'INR'): number {
-  const config = CURRENCY_CONFIGS[targetCurrency as SupportedCurrency] || CURRENCY_CONFIGS.INR;
-  const converted = amountINR * config.rateAgainstINR;
-  if (targetCurrency === 'INR') return Math.round(converted);
-  return Number(converted.toFixed(2));
-}
-
-export function formatWorldwidePrice(amountINR: number, targetCurrency: SupportedCurrency | string = 'INR'): string {
-  const config = CURRENCY_CONFIGS[targetCurrency as SupportedCurrency] || CURRENCY_CONFIGS.INR;
-  const val = convertFromINR(amountINR, targetCurrency);
-  if (targetCurrency === 'INR') {
-    return `${config.symbol}${val.toLocaleString('en-IN')}`;
-  }
-  return `${config.symbol}${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+export type { SupportedCurrency, CurrencyConfig };
 
 export interface FirestoreAddress {
   id: string;

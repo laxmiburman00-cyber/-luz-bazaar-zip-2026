@@ -16,11 +16,13 @@ import { BazaarCancelOrderModal } from './BazaarCancelOrderModal';
 import { BazaarDeliveryNotesCard } from './BazaarDeliveryNotesCard';
 import { BazaarInvoiceModal } from './BazaarInvoiceModal';
 import { BazaarOrderDeliveryDetails } from './BazaarOrderDeliveryDetails';
+import { SupportedCurrency, formatPrice } from '../../utils/currency';
 
 interface BazaarOrderTrackModalProps {
   isOpen: boolean;
   order: OrderItem | null;
   userPhone?: string;
+  selectedCurrency?: SupportedCurrency;
   onClose: () => void;
   onUpdateOrderStatus?: (orderId: string, newStatus: OrderItem['status']) => void;
   onCancelOrder?: (orderId: string, reason: string) => void;
@@ -32,6 +34,7 @@ export const BazaarOrderTrackModal: React.FC<BazaarOrderTrackModalProps> = ({
   isOpen,
   order,
   userPhone,
+  selectedCurrency = 'INR',
   onClose,
   onUpdateOrderStatus,
   onCancelOrder,
@@ -440,7 +443,7 @@ export const BazaarOrderTrackModal: React.FC<BazaarOrderTrackModalProps> = ({
                   Size: <strong className="text-slate-800">{order.selectedSize}</strong> · Qty:{' '}
                   <strong className="text-slate-800">{order.quantity}</strong> · Total:{' '}
                   <strong className="text-slate-900">
-                    ₹{order.totalPrice.toLocaleString()}
+                    {formatPrice(order.totalPrice, selectedCurrency)}
                   </strong>{' '}
                   ({order.paymentMethod})
                 </p>
@@ -504,6 +507,7 @@ export const BazaarOrderTrackModal: React.FC<BazaarOrderTrackModalProps> = ({
       <BazaarInvoiceModal
         isOpen={isInvoiceOpen}
         order={order}
+        selectedCurrency={selectedCurrency}
         onClose={() => setIsInvoiceOpen(false)}
       />
 

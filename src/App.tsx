@@ -1411,6 +1411,7 @@ export default function App() {
         {bazaarTab === 'categories' && (
           <BazaarCategoriesView
             products={activeStorefrontProducts}
+            selectedCurrency={selectedCurrency}
             onSelectProduct={handleOpenProductDetail}
             onSelectSubcategory={(cat, sub) => {
               if (sub === 'All' && (cat === 'all' || cat === 'All Outfits' || cat === 'All Products')) {
@@ -1446,6 +1447,7 @@ export default function App() {
         {bazaarTab === 'video_finds' && (
           <BazaarVideoFinds
             products={activeStorefrontProducts}
+            selectedCurrency={selectedCurrency}
             onSelectProduct={handleOpenProductDetail}
             onQuickBuy={(prod, color) => handleBazaarBuyNow(prod, undefined, undefined, color)}
           />
@@ -1642,6 +1644,7 @@ export default function App() {
         <BazaarMarketingAuth
           isEntranceGateway={true}
           redirectNotice={authRedirectNotice}
+          selectedCurrency={selectedCurrency}
           onClose={() => {
             setShowEntranceGateway(false);
             if (!isUserAuthenticated && !justAuthenticatedRef.current) {
@@ -1768,6 +1771,7 @@ export default function App() {
         isOpen={isBazaarReferOpen}
         onClose={() => setIsBazaarReferOpen(false)}
         referralCode="LUZ942"
+        selectedCurrency={selectedCurrency}
       />
 
       {/* Quick Checkout Modal */}
@@ -1826,6 +1830,7 @@ export default function App() {
       <BazaarOrderSuccessModal
         isOpen={isOrderSuccessOpen}
         order={latestPlacedOrder}
+        selectedCurrency={selectedCurrency}
         onClose={() => setIsOrderSuccessOpen(false)}
         onTrackOrder={(order) => {
           setIsOrderSuccessOpen(false);
@@ -1843,6 +1848,7 @@ export default function App() {
         isOpen={isOrderTrackOpen}
         order={trackedOrder}
         userPhone={user.phone || currentDeliveryAddress.phone}
+        selectedCurrency={selectedCurrency}
         onClose={() => {
           setIsOrderTrackOpen(false);
           setTrackedOrder(null);

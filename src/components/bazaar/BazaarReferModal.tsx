@@ -1,23 +1,28 @@
 import React, { useState } from 'react';
 import { X, Gift, Copy, Check, Share2, Users, Coins } from 'lucide-react';
+import { SupportedCurrency, formatPrice } from '../../utils/currency';
 
 interface BazaarReferModalProps {
   isOpen: boolean;
   onClose: () => void;
   referralCode?: string;
+  selectedCurrency?: SupportedCurrency;
 }
 
 export const BazaarReferModal: React.FC<BazaarReferModalProps> = ({
   isOpen,
   onClose,
-  referralCode = 'LUZ942'
+  referralCode = 'LUZ942',
+  selectedCurrency = 'INR'
 }) => {
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
+  const rewardText = formatPrice(100, selectedCurrency);
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(`Shop on Luz Bazaar & get ₹100 OFF on your first order! Use referral code: ${referralCode} - https://luzbazaar.com/invite/${referralCode}`);
+    navigator.clipboard.writeText(`Shop on Luz Bazaar & get ${rewardText} OFF on your first order! Use referral code: ${referralCode} - https://luzbazaar.com/invite/${referralCode}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -39,9 +44,9 @@ export const BazaarReferModal: React.FC<BazaarReferModalProps> = ({
             <Gift className="w-7 h-7" />
           </div>
 
-          <h3 className="text-lg font-black tracking-tight">Refer & Earn ₹100</h3>
+          <h3 className="text-lg font-black tracking-tight">Refer & Earn {rewardText}</h3>
           <p className="text-xs text-pink-100 mt-1">
-            Invite friends to Luz Bazaar and get ₹100 direct cash discount on every friend's first order!
+            Invite friends to Luz Bazaar and get {rewardText} direct cash discount on every friend's first order!
           </p>
         </div>
 
@@ -75,11 +80,11 @@ export const BazaarReferModal: React.FC<BazaarReferModalProps> = ({
           <div className="text-xs space-y-2 text-slate-600 pt-1">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-pink-600 shrink-0" />
-              <span>Friend signs up & gets ₹100 discount coupon</span>
+              <span>Friend signs up & gets {rewardText} discount coupon</span>
             </div>
             <div className="flex items-center gap-2">
               <Coins className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>You receive ₹100 referral reward in your wallet</span>
+              <span>You receive {rewardText} referral reward in your wallet</span>
             </div>
           </div>
         </div>

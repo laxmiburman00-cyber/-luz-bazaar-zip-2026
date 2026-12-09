@@ -14,9 +14,11 @@ import {
 } from 'lucide-react';
 import { BazaarProduct } from '../../data/bazaarProducts';
 import { getProductDisplayLabels } from '../../utils/productCategory';
+import { SupportedCurrency, formatPrice } from '../../utils/currency';
 
 interface BazaarVideoFindsProps {
   products: BazaarProduct[];
+  selectedCurrency?: SupportedCurrency;
   onSelectProduct: (product: BazaarProduct, selectedColor?: string) => void;
   onQuickBuy: (product: BazaarProduct, selectedColor?: string) => void;
 }
@@ -106,6 +108,7 @@ function buildProductClips(prod: BazaarProduct, kind: 'shoes' | 'outfit' | 'acce
 
 export const BazaarVideoFinds: React.FC<BazaarVideoFindsProps> = ({
   products,
+  selectedCurrency = 'INR',
   onSelectProduct,
   onQuickBuy
 }) => {
@@ -413,7 +416,7 @@ export const BazaarVideoFinds: React.FC<BazaarVideoFindsProps> = ({
       if (navigator.share) {
         await navigator.share({
           title: currentItem.product.title,
-          text: `${currentItem.product.title} — ₹${currentItem.product.price.toLocaleString()} on LUZ Bazaar`,
+          text: `${currentItem.product.title} — ${formatPrice(currentItem.product.price, selectedCurrency)} on LUZ Bazaar`,
           url: shareUrl
         });
         return;
@@ -796,7 +799,7 @@ export const BazaarVideoFinds: React.FC<BazaarVideoFindsProps> = ({
                 </h5>
                 <div className="flex items-baseline gap-2 mt-0.5">
                   <span className="text-sm font-black text-slate-900 tabular-nums">
-                    ₹{currentItem.product.price.toLocaleString()}
+                    {formatPrice(currentItem.product.price, selectedCurrency)}
                   </span>
                   <span className="text-[11px] text-emerald-700 font-bold">
                     Free Delivery

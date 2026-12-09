@@ -423,6 +423,132 @@ export function sanitizeIndianPhone(raw: unknown): string {
   return digits;
 }
 
+export interface ParsedOtpPhone {
+  storageKey: string;
+  displayPhone: string;
+  e164: string;
+  fast2smsNumber: string;
+  isIndian10Digit: boolean;
+}
+
+export function sanitizePhoneForOtp(rawPhone: unknown, rawDialCode?: unknown): ParsedOtpPhone | null {
+  const trimmed = String(rawPhone || '').trim();
+  const allDigits = trimmed.replace(/\D/g, '');
+  const dialDigits = String(rawDialCode || '').replace(/\D/g, '');
+
+  if (!allDigits || /^0+$/.test(allDigits)) {
+    return null;
+  }
+
+  // Handle explicit '+' E.164 input
+  if (trimmed.startsWith('+')) {
+    if (dialDigits && allDigits.startsWith(dialDigits)) {
+      const national = allDigits.slice(dialDigits.length);
+      if (national.length < 7 || national.length > 15 || /^0+$/.test(national)) {
+        return null;
+      }
+      if (dialDigits === '91' && national.length === 10) {
+        return {
+          storageKey: national,
+          displayPhone: `+91 ${national}`,
+          e164: `+91${national}`,
+          fast2smsNumber: national,
+          isIndian10Digit: true
+        };
+      }
+      const e164 = `+${allDigits}`;
+      return {
+        storageKey: e164,
+        displayPhone: `+${dialDigits} ${national}`,
+        e164,
+        fast2smsNumber: '',
+        isIndian10Digit: false
+      };
+    }
+
+    if (allDigits.startsWith('91') && allDigits.length === 12) {
+      const national = allDigits.slice(2);
+      return {
+        storageKey: national,
+        displayPhone: `+91 ${national}`,
+        e164: `+91${national}`,
+        fast2smsNumber: national,
+        isIndian10Digit: true
+      };
+    }
+
+    if (allDigits.length < 7 || allDigits.length > 15) {
+      return null;
+    }
+
+    const e164 = `+${allDigits}`;
+    return {
+      storageKey: e164,
+      displayPhone: e164,
+      e164,
+      fast2smsNumber: '',
+      isIndian10Digit: false
+    };
+  }
+
+  // Handle national digits with explicit dial code
+  if (dialDigits) {
+    if (allDigits.length < 7 || allDigits.length > 15) {
+      return null;
+    }
+    if (dialDigits === '91' && allDigits.length === 10) {
+      return {
+        storageKey: allDigits,
+        displayPhone: `+91 ${allDigits}`,
+        e164: `+91${allDigits}`,
+        fast2smsNumber: allDigits,
+        isIndian10Digit: true
+      };
+    }
+    const e164 = `+${dialDigits}${allDigits}`;
+    return {
+      storageKey: e164,
+      displayPhone: `+${dialDigits} ${allDigits}`,
+      e164,
+      fast2smsNumber: '',
+      isIndian10Digit: false
+    };
+  }
+
+  // Legacy bare digits without dialCode
+  if (allDigits.length === 10) {
+    return {
+      storageKey: allDigits,
+      displayPhone: `+91 ${allDigits}`,
+      e164: `+91${allDigits}`,
+      fast2smsNumber: allDigits,
+      isIndian10Digit: true
+    };
+  }
+  if (allDigits.length === 12 && allDigits.startsWith('91')) {
+    const national = allDigits.slice(2);
+    return {
+      storageKey: national,
+      displayPhone: `+91 ${national}`,
+      e164: `+91${national}`,
+      fast2smsNumber: national,
+      isIndian10Digit: true
+    };
+  }
+  if (allDigits.length >= 7 && allDigits.length <= 15) {
+    const e164 = `+${allDigits}`;
+    return {
+      storageKey: e164,
+      displayPhone: e164,
+      e164,
+      fast2smsNumber: '',
+      isIndian10Digit: false
+    };
+  }
+
+  return null;
+}
+
 async function sendViaFast2Sms(
   phone10Digit: string,
   otpCode: string,
@@ -515,7 +641,7 @@ async function sendViaFast2Sms(
   }
 }
 
-async function sendViaTwilio(phone10Digit: string, otpCode: string): Promise<{
+async function sendViaTwilio(phoneOrE164: string, otpCode: string): Promise<{
   configured: boolean;
   success: boolean;
   statusCode: number;
@@ -534,9 +660,12 @@ async function sendViaTwilio(phone10Digit: string, otpCode: string): Promise<{
   }
 
   try {
+    const toNumber = phoneOrE164.trim().startsWith('+')
+      ? phoneOrE164.trim()
+      : `+91${phoneOrE164.trim()}`;
     const authHeader = Buffer.from(`${sid}:${token}`).toString('base64');
     const body = new URLSearchParams({
-      To: `+91${phone10Digit}`,
+      To: toNumber,
       From: fromPhone,
       Body: `Your Luz Bazaar login OTP is ${otpCode}. Valid for 5 minutes. Do not share this code.`
     });
@@ -571,6 +700,7 @@ async function sendViaTwilio(phone10Digit: string, otpCode: string): Promise<{
 
 export async function dispatchSmsOtpChallenge(params: {
   rawPhone: unknown;
+  dialCode?: unknown;
   reason?: string;
   mode?: string;
   orderId?: string;
@@ -579,18 +709,20 @@ export async function dispatchSmsOtpChallenge(params: {
   httpStatus: number;
   body: Record<string, any>;
 }> {
-  const cleanPhone = sanitizeIndianPhone(params.rawPhone);
-  if (!cleanPhone) {
+  const parsedPhone = sanitizePhoneForOtp(params.rawPhone, params.dialCode);
+  if (!parsedPhone) {
     return {
       httpStatus: 400,
       body: {
         success: false,
         isLiveSms: false,
-        error: 'Please enter a valid 10-digit Indian mobile number.'
+        error: 'Please enter a valid mobile number (7 to 15 digits).'
       }
     };
   }
 
+  const cleanPhone = parsedPhone.storageKey;
+  const displayPhone = parsedPhone.displayPhone;
   const normalizedMode = String(params.mode || '').trim().toLowerCase();
   const isCancelFlow = normalizedMode === 'cancel' || /cancel/i.test(String(params.reason || ''));
   const enforceFast2SmsOnly = Boolean(params.requireFast2Sms || normalizedMode === 'cancel');
@@ -640,9 +772,9 @@ export async function dispatchSmsOtpChallenge(params: {
   let dispatchNotice = '';
   let fast2smsFailureNotice = '';
 
-  if (fast2smsApiKey) {
+  if (parsedPhone.isIndian10Digit && parsedPhone.fast2smsNumber && fast2smsApiKey) {
     gatewayUsed = 'Fast2SMS Quick SMS (route: q)';
-    const f2sRes = await sendViaFast2Sms(cleanPhone, generatedOtp, fast2smsApiKey, {
+    const f2sRes = await sendViaFast2Sms(parsedPhone.fast2smsNumber, generatedOtp, fast2smsApiKey, {
       mode: normalizedMode,
       reason: params.reason
     });
@@ -656,7 +788,7 @@ export async function dispatchSmsOtpChallenge(params: {
     appendSmsLog({
       id: `sms_${Date.now()}`,
       phone: cleanPhone,
-      numbers: cleanPhone,
+      numbers: parsedPhone.fast2smsNumber,
       timestamp: new Date().toISOString(),
       gateway: gatewayUsed,
       route: 'q',
@@ -672,7 +804,7 @@ export async function dispatchSmsOtpChallenge(params: {
   }
 
   if (!dispatchSuccess && !enforceFast2SmsOnly) {
-    const twilioRes = await sendViaTwilio(cleanPhone, generatedOtp);
+    const twilioRes = await sendViaTwilio(parsedPhone.e164, generatedOtp);
     if (twilioRes.configured) {
       gatewayUsed = 'Twilio Programmable SMS';
       dispatchSuccess = twilioRes.success;
@@ -684,7 +816,7 @@ export async function dispatchSmsOtpChallenge(params: {
       appendSmsLog({
         id: `sms_${Date.now()}`,
         phone: cleanPhone,
-        numbers: cleanPhone,
+        numbers: parsedPhone.e164,
         timestamp: new Date().toISOString(),
         gateway: gatewayUsed,
         status: dispatchSuccess ? 'DELIVERED_TO_CARRIER' : 'SMS_GATEWAY_REJECTED',
@@ -695,7 +827,7 @@ export async function dispatchSmsOtpChallenge(params: {
   }
 
   if (!dispatchSuccess) {
-    if (!fast2smsApiKey && (!gatewayUsed || enforceFast2SmsOnly)) {
+    if (!gatewayUsed || enforceFast2SmsOnly) {
       return {
         httpStatus: 422,
         body: {
@@ -767,16 +899,18 @@ export async function dispatchSmsOtpChallenge(params: {
       expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
       phone: cleanPhone,
       numbers: cleanPhone,
+      displayPhone,
       gateway: 'SMS',
       message: isCancelFlow
-        ? `Parcel cancellation OTP sent via SMS to +91 ${cleanPhone}. Enter the 6-digit OTP to cancel your parcel.`
-        : `SMS OTP dispatched to +91 ${cleanPhone}. Please enter the exact 6-digit OTP received on your phone.`
+        ? `Parcel cancellation OTP sent via SMS to ${displayPhone}. Enter the 6-digit OTP to cancel your parcel.`
+        : `SMS OTP dispatched to ${displayPhone}. Please enter the exact 6-digit OTP received on your phone.`
     }
   };
 }
 
 export async function verifySmsOtpChallenge(params: {
   rawPhone: unknown;
+  dialCode?: unknown;
   rawOtp: unknown;
   otpToken?: unknown;
   mode?: string;
@@ -786,20 +920,23 @@ export async function verifySmsOtpChallenge(params: {
   httpStatus: number;
   body: Record<string, any>;
 }> {
-  const cleanPhone = sanitizeIndianPhone(params.rawPhone);
+  const parsedPhone = sanitizePhoneForOtp(params.rawPhone, params.dialCode);
   const cleanOtp = String(params.rawOtp || '').trim();
   const rawToken = typeof params.otpToken === 'string' ? params.otpToken.trim() : '';
 
-  if (!cleanPhone) {
+  if (!parsedPhone) {
     return {
       httpStatus: 400,
       body: {
         success: false,
         verified: false,
-        error: 'Please provide a valid 10-digit mobile number.'
+        error: 'Please provide a valid mobile number (7 to 15 digits).'
       }
     };
   }
+
+  const cleanPhone = parsedPhone.storageKey;
+  const displayPhone = parsedPhone.displayPhone;
 
   if (String(params.mode || '').trim().toLowerCase() === 'signup') {
     const dupCheck = await checkAccountExists({ phone: cleanPhone });
@@ -917,7 +1054,7 @@ export async function verifySmsOtpChallenge(params: {
         body: {
           success: false,
           verified: false,
-          error: `No active OTP found for +91 ${cleanPhone}. Please request an SMS OTP first.`
+          error: `No active OTP found for ${displayPhone}. Please request an SMS OTP first.`
         }
       };
     }
@@ -1024,6 +1161,7 @@ export async function verifySmsOtpChallenge(params: {
   writeOtpDbState(dbState);
 
   const verifyMode = String(params.mode || challenge.mode || '').trim().toLowerCase();
+  const customerUid = `CUST-${cleanPhone.replace(/^\+/, '')}`;
   if (verifyMode === 'cancel') {
     const cancelOrderId = String(params.orderId || challenge.orderId || '').trim();
     const cancelVerificationToken = signCancelVerificationToken({
@@ -1038,7 +1176,7 @@ export async function verifySmsOtpChallenge(params: {
         verified: true,
         mode: 'cancel',
         cancelVerificationToken,
-        message: `SMS OTP verified for parcel cancellation (+91 ${cleanPhone}).`,
+        message: `SMS OTP verified for parcel cancellation (${displayPhone}).`,
         numbers: cleanPhone,
         phone: cleanPhone
       }
@@ -1046,13 +1184,13 @@ export async function verifySmsOtpChallenge(params: {
   }
 
   const sessionToken = issueCustomerSessionToken({
-    uid: `CUST-${cleanPhone}`,
-    phone: `+91 ${cleanPhone}`,
+    uid: customerUid,
+    phone: displayPhone,
     provider: 'phone_otp'
   });
 
   await registerAccountEverywhere({
-    uid: `CUST-${cleanPhone}`,
+    uid: customerUid,
     phone: cleanPhone,
     displayName: params.displayName,
     provider: 'phone_otp'
@@ -1064,12 +1202,13 @@ export async function verifySmsOtpChallenge(params: {
       success: true,
       verified: true,
       sessionToken,
-      message: `Mobile number +91 ${cleanPhone} verified successfully!`,
+      message: `Mobile number ${displayPhone} verified successfully!`,
       numbers: cleanPhone,
       phone: cleanPhone,
+      displayPhone,
       user: {
-        id: `CUST-${cleanPhone}`,
-        phone: cleanPhone,
+        id: customerUid,
+        phone: displayPhone,
         role: 'customer',
         isVerified: true
       }

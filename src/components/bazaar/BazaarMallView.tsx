@@ -12,6 +12,7 @@ import {
 import { BazaarProduct } from '../../data/bazaarProducts';
 import { BazaarProductCard } from './BazaarProductCard';
 import { SupportedCurrency } from '../../utils/firestoreShopping';
+import { formatPrice } from '../../utils/currency';
 import { getProductDisplayLabels } from '../../utils/productCategory';
 
 interface BazaarMallViewProps {
@@ -98,7 +99,7 @@ export const BazaarMallView: React.FC<BazaarMallViewProps> = ({
                 Value Buys
               </h3>
               <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                Under ₹1,499
+                Under {formatPrice(1499, selectedCurrency)}
               </span>
             </div>
 

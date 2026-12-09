@@ -1261,11 +1261,11 @@ export const BazaarQuickCheckoutModal: React.FC<BazaarQuickCheckoutModalProps> =
               </h4>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <span className="text-sm font-black text-slate-900">
-                  ₹{product.price.toLocaleString()}
+                  {formatWorldwidePrice(product.price, selectedCurrency)}
                 </span>
                 {product.originalPrice && (
                   <span className="text-xs text-slate-400 line-through">
-                    ₹{product.originalPrice.toLocaleString()}
+                    {formatWorldwidePrice(product.originalPrice, selectedCurrency)}
                   </span>
                 )}
                 <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-100 px-1.5 py-0.2 rounded">
@@ -1815,7 +1815,7 @@ export const BazaarQuickCheckoutModal: React.FC<BazaarQuickCheckoutModalProps> =
                   <div className="bg-white rounded-xl p-3 border border-blue-100 space-y-1.5 font-mono">
                     <div className="flex items-center justify-between text-slate-600 text-[11px]">
                       <span className="font-sans">📦 Order Fulfillment & Processing</span>
-                      <span className="font-bold text-slate-800">₹{finalPayable.toLocaleString()}</span>
+                      <span className="font-bold text-slate-800">{formatWorldwidePrice(finalPayable, selectedCurrency)}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-slate-700 text-[10px] bg-slate-50 px-2 py-1 rounded-md border border-slate-200">
@@ -1830,14 +1830,14 @@ export const BazaarQuickCheckoutModal: React.FC<BazaarQuickCheckoutModalProps> =
 
                     <div className="flex items-center justify-between text-slate-900 text-xs font-black pt-1.5 border-t border-blue-100">
                       <span className="font-sans">Total Amount:</span>
-                      <span className="text-blue-700">₹{finalPayable.toLocaleString()}</span>
+                      <span className="text-blue-700">{formatWorldwidePrice(finalPayable, selectedCurrency)}</span>
                     </div>
                   </div>
 
                   <div className="text-[11px] text-slate-600 bg-blue-100/40 p-2.5 rounded-xl border border-blue-200/60 leading-relaxed flex items-start gap-2">
                     <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
                     <span>
-                      <strong>Payment &amp; Logistics:</strong> Pay ₹{finalPayable.toLocaleString()} securely via Razorpay. Standard tracked courier dispatch &amp; live tracking are automatically scheduled!
+                      <strong>Payment &amp; Logistics:</strong> Pay {formatWorldwidePrice(finalPayable, selectedCurrency)} securely via Razorpay. Standard tracked courier dispatch &amp; live tracking are automatically scheduled!
                     </span>
                   </div>
                 </div>
@@ -1850,11 +1850,11 @@ export const BazaarQuickCheckoutModal: React.FC<BazaarQuickCheckoutModalProps> =
               <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-600">
                   <span>Product Price ({quantity} Item)</span>
-                  <span>₹{totalOriginalPrice.toLocaleString()}</span>
+                  <span>{formatWorldwidePrice(totalOriginalPrice, selectedCurrency)}</span>
                 </div>
                 <div className="flex justify-between text-emerald-700 font-bold">
                   <span>Product Discount</span>
-                  <span>- ₹{discountSavings.toLocaleString()}</span>
+                  <span>- {formatWorldwidePrice(discountSavings, selectedCurrency)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Delivery Charges</span>
@@ -1862,7 +1862,7 @@ export const BazaarQuickCheckoutModal: React.FC<BazaarQuickCheckoutModalProps> =
                 </div>
                 <div className="border-t pt-1.5 flex justify-between text-sm font-black text-slate-900">
                   <span>Total Payable</span>
-                  <span>₹{finalPayable.toLocaleString()}</span>
+                  <span>{formatWorldwidePrice(finalPayable, selectedCurrency)}</span>
                 </div>
               </div>
 

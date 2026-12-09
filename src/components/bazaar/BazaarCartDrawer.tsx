@@ -203,7 +203,7 @@ export const BazaarCartDrawer: React.FC<BazaarCartDrawerProps> = ({
       setIsCouponApplied(true);
       setCouponError(null);
     } else {
-      setCouponError('Invalid coupon! Try "LUZ100" for ₹100 instant discount.');
+      setCouponError(`Invalid coupon! Try "LUZ100" for ${formatWorldwidePrice(100, selectedCurrency)} instant discount.`);
     }
   };
 
@@ -725,7 +725,7 @@ export const BazaarCartDrawer: React.FC<BazaarCartDrawerProps> = ({
 
                   {isCouponApplied ? (
                     <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 p-2 rounded-lg text-xs text-emerald-800 font-bold">
-                      <span>✓ LUZ100 applied (-₹100)</span>
+                      <span>✓ LUZ100 applied (-{formatWorldwidePrice(100, selectedCurrency)})</span>
                       <button 
                         onClick={() => setIsCouponApplied(false)}
                         className="text-slate-500 hover:text-slate-800 text-[11px]"
@@ -828,7 +828,7 @@ export const BazaarCartDrawer: React.FC<BazaarCartDrawerProps> = ({
                       <div className="bg-white rounded-xl p-3 border border-blue-100 space-y-1.5 font-mono">
                         <div className="flex items-center justify-between text-slate-600 text-[11px]">
                           <span className="font-sans">📦 Order Fulfillment & Processing</span>
-                          <span className="font-bold text-slate-800">₹{actualCartSupplierShare.toLocaleString()}</span>
+                          <span className="font-bold text-slate-800">{formatWorldwidePrice(actualCartSupplierShare, selectedCurrency)}</span>
                         </div>
 
                         <div className="flex items-center justify-between text-slate-700 text-[10px] bg-slate-50 px-2 py-1 rounded-md border border-slate-200">
@@ -843,14 +843,14 @@ export const BazaarCartDrawer: React.FC<BazaarCartDrawerProps> = ({
 
                         <div className="flex items-center justify-between text-slate-900 text-xs font-black pt-1.5 border-t border-blue-100">
                           <span className="font-sans">Total Amount:</span>
-                          <span className="text-blue-700">₹{finalTotal.toLocaleString()}</span>
+                          <span className="text-blue-700">{formatWorldwidePrice(finalTotal, selectedCurrency)}</span>
                         </div>
                       </div>
 
                       <div className="text-[11px] text-slate-600 bg-blue-100/40 p-2.5 rounded-xl border border-blue-200/60 leading-relaxed flex items-start gap-2">
                         <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
                         <span>
-                          <strong>Payment &amp; Logistics:</strong> Pay ₹{finalTotal.toLocaleString()} securely via Razorpay. Standard tracked courier dispatch &amp; live tracking are automatically scheduled!
+                          <strong>Payment &amp; Logistics:</strong> Pay {formatWorldwidePrice(finalTotal, selectedCurrency)} securely via Razorpay. Standard tracked courier dispatch &amp; live tracking are automatically scheduled!
                         </span>
                       </div>
                     </div>

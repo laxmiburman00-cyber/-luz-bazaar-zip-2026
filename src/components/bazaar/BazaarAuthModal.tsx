@@ -261,6 +261,7 @@ export const BazaarAuthModal: React.FC<BazaarAuthModalProps> = ({
         onClose={onClose}
         onLoginSuccess={onLoginSuccess}
         redirectNotice={redirectNotice}
+        selectedCurrency={selectedCurrency}
       />
     );
   }
@@ -1259,6 +1260,7 @@ export const BazaarAuthModal: React.FC<BazaarAuthModalProps> = ({
                   embedded={true}
                   onClose={onClose}
                   redirectNotice={redirectNotice}
+                  selectedCurrency={selectedCurrency}
                   onLoginSuccess={(updated) => {
                     setSuccessMessage(null);
                     setErrorMessage(null);
